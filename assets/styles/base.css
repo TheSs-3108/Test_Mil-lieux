@@ -1,0 +1,198 @@
+/* ==========================================================================
+   SOCLE COMMUN — chargé sur toutes les pages, en premier.
+
+   SOMMAIRE
+     1. Réglages du site : couleurs, police, tailles de texte, espacement des lettres, cadre, superpositions
+     2. Page : fond, couleur et police par défaut
+     3. Titre de page
+     4. Textes et liens
+     5. Accessibilité : lecteurs d'écran, focus clavier, lien d'évitement, mouvements réduits
+     6. Curseur orange
+     7. Pied de page
+
+   Points de rupture (les mêmes dans toutes les feuilles) :
+     téléphone           (max-width: 768px)
+     téléphone couché    (orientation: landscape) and (max-height: 500px)
+     les deux ensemble   (max-width: 768px), (orientation: landscape) and (max-height: 500px)
+     tablette            (max-width: 1024px)
+     petit téléphone     (max-width: 480px)
+   ========================================================================== */
+
+/* --- 1. RÉGLAGES DU SITE ---
+   Changer une valeur ici la change partout : les autres feuilles n'utilisent que ces variables. */
+:root {
+    color-scheme: light;                      /* site clair, même si le système est en mode sombre */
+
+    /* 1.1 Couleurs */
+    --accent: #C95117;                        /* orange du logo : éléments graphiques et textes orange (4,49:1 sur blanc) */
+    --texte: #000;                            /* texte courant, titres */
+    --encre: #1a1a1a;                         /* noir doux : interface (boutons, chapitres, phrases fortes) */
+    --gris-texte: #444;                       /* texte secondaire (fiches, blocs projet, mentions) */
+    --muted: #696969;                         /* gris lisible (5,5:1) : légendes, intitulés */
+    --filet: #e5e5e5;                         /* traits de séparation */
+    --fond: #f0f0f0;                          /* fond d'attente des photos et de la carte */
+    --fond-clair: #f9f9f9;                    /* survol des listes */
+    --fond-beige: #f3ebe2;                    /* carte sans photo */
+    --blanc-voile: rgb(255 255 255 / 0.94);   /* boutons flottants */
+
+    /* 1.2 Police (chargée par la balise <link> de Google Fonts dans chaque page) */
+    --police: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+    /* 1.3 Tailles de texte : quatre seulement, mêmes noms que dans l'outil admin.
+       Elles suivent la largeur de l'écran (valeurs indiquées : écran de 1920 px → téléphone de 375 px). */
+    --taille-s: clamp(0.8125rem, 0.767rem + 0.194vw, 1rem);       /* S  16 → 13 px : petits textes, sous-menu, filtres, dates, catégories, libellés */
+    --taille-m: clamp(1rem, 0.954rem + 0.194vw, 1.1875rem);       /* M  19 → 16 px : texte classique, menu, boutons */
+    --taille-l: clamp(1.0625rem, 0.926rem + 0.583vw, 1.625rem);   /* L  26 → 17 px : titres de chapitre, noms (projets, membres de l'équipe) */
+    --taille-xl: clamp(1.25rem, 1.007rem + 1.036vw, 2.25rem);     /* XL 36 → 20 px : gros titres (titres de page), phrases fortes */
+
+    /* 1.4 Espacement des lettres (petites capitales) */
+    --ls-s: 1px;
+    --ls-m: 1.5px;
+    --ls-l: 2px;
+    --ls-xl: 3px;
+    --ls-titre: 5px;
+
+    /* 1.5 Cadre : marges de la page et hauteur de la barre du haut.
+       Barre du haut : le logo et le hamburger sont à --nav-x du bord de l'écran.
+       Contenu des pages : marge --frame-x à gauche et à droite (alignée sur la barre, sauf sur ordinateur : 60 % du milieu). */
+    --ham-gap: 10vw;                          /* distance entre le hamburger et le bord de l'écran */
+    --nav-x: calc(var(--ham-gap) + 8px);      /* marge gauche / droite de la barre du haut */
+    --frame-x: var(--nav-x);                  /* marge gauche / droite du contenu */
+    --nav-h: 100px;                           /* hauteur de la barre du haut */
+    --logo-room: 0px;                         /* place réservée au logo dans les barres fixes (téléphone) */
+
+    /* 1.6 Superpositions, du plus bas au plus haut */
+    --z-flottant: 10;                         /* boutons flottants, texte de l'accueil */
+    --z-barre: 20;                            /* barre de filtres, sous-menu */
+    --z-menu: 30;                             /* menu déroulé */
+    --z-nav: 40;                              /* barre du haut (logo, hamburger) */
+    --z-intro: 50;                            /* écran d'introduction */
+    --z-evitement: 60;                        /* lien « Aller au contenu » */
+    --z-curseur: 70;                          /* curseur orange */
+}
+/* 1.5 Cadre, ordinateur : le contenu des pages tient dans les 60 % du milieu de l'écran */
+@media (min-width: 1025px) and (min-height: 501px) {
+    :root { --frame-x: 20vw; }
+}
+/* 1.5 Cadre, téléphone : marges et barre plus petites */
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    :root {
+        --ham-gap: 5vw;
+        --nav-h: 60px;
+        --logo-room: calc(5vw + 8px + 42px + 8px);
+    }
+}
+
+/* --- 2. PAGE : fond, couleur et police par défaut --- */
+html { background: #fff; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--texte); font-family: var(--police); }
+button { font-family: inherit; }
+img { max-width: 100%; }
+
+/* --- 3. TITRE DE PAGE (pages de texte et Contact) ---
+   Réglages : taille XL, épaisseur, espacement des lettres. */
+.page-title {
+    margin: 0 0 12px;
+    font-size: var(--taille-xl);
+    font-weight: 300;
+    letter-spacing: var(--ls-titre);
+    text-transform: uppercase;
+}
+@media (max-width: 768px) {
+    .page-title { letter-spacing: var(--ls-xl); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .page-title { margin-bottom: 8px; letter-spacing: var(--ls-xl); }
+}
+
+/* --- 4. TEXTES ET LIENS --- */
+/* texte courant justifié, sans coupure des mots */
+:where(main, dialog, .pp-more) p { text-align: justify; hyphens: none; }
+
+/* liens écrits dans les textes depuis l'outil admin ([mots du lien](https://adresse)) */
+a.lien { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+a.lien:hover { text-decoration-thickness: 2px; }
+
+/* --- 5. ACCESSIBILITÉ --- */
+/* texte réservé aux lecteurs d'écran */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* clavier : focus visible (la souris ne l'affiche pas) */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+
+/* lien « Aller au contenu » (ajouté par site-shell.js) : visible seulement au clavier */
+.skip-link {
+    position: fixed;
+    top: -80px;
+    left: 16px;
+    z-index: var(--z-evitement);
+    padding: 12px 18px;
+    background: #fff;
+    color: var(--encre);
+    font-size: var(--taille-m);
+    text-decoration: none;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+}
+.skip-link:focus { top: 12px; }
+
+/* mouvements réduits (réglage du système) : animations quasi instantanées sur tout le site */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* --- 6. CURSEUR ORANGE (souris uniquement ; créé par site-shell.js, déplacé par curseur.js) ---
+   Réglages : taille (width / height, et margin = moitié de la taille), couleur. */
+.custom-cursor { display: none; }
+@media (pointer: fine) {
+    * { cursor: none !important; }            /* le curseur du système est remplacé partout */
+    .custom-cursor {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: var(--z-curseur);
+        width: 20px;
+        height: 20px;
+        margin: -10px 0 0 -10px;              /* centré sur la pointe de la souris */
+        border-radius: 50%;
+        background: var(--accent);
+        pointer-events: none;
+        opacity: 0;                           /* caché tant que la souris n'a pas bougé */
+        transition: opacity 0.2s ease;
+        will-change: transform;
+    }
+    .custom-cursor.is-visible { opacity: 1; }
+}
+
+/* --- 7. PIED DE PAGE (créé par site-shell.js ; textes dans assets/data/site-data.js) ---
+   Réglages : hauteur (padding), taille du texte. */
+footer {
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+.copyright {
+    text-align: center;
+    font-weight: 300;
+    color: var(--muted);
+}
+.copyright p {
+    margin: 4px 0;
+    font-size: calc(var(--taille-s) * 0.85);  /* discret : plus petit que S (11 → 14 px) */
+    letter-spacing: var(--ls-s);
+}
+.copyright a { display: inline-block; padding: 8px 4px; color: inherit; text-decoration: none; }
+.copyright a:hover { color: var(--accent); text-decoration: underline; }

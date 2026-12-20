@@ -1,0 +1,380 @@
+/* ==========================================================================
+   NAVIGATION — chargée sur toutes les pages (après base.css).
+   Tout ce qui est dans la barre du haut. Construite par site-shell.js ; nav.js ouvre et ferme le menu.
+   Hauteur et marges de la barre : --nav-h, --nav-x et --ham-gap dans base.css.
+
+   SOMMAIRE
+     1. Barre du haut : position et fond
+     2. Logo
+     3. Hamburger (et flèche retour)
+     4. Menu principal
+     5. Menu toujours ouvert (Actualités, Contact)
+     6. Menu sur téléphone
+     7. Sous-menu « Agence »
+     8. Barre de filtres (Projets, Carte)
+     9. Téléphone étroit : logo retiré quand la barre a un sous-menu ou des filtres
+   ========================================================================== */
+
+/* --- 1. BARRE DU HAUT ---
+   Réglage : le fond, différent selon la page. */
+.nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-nav);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: var(--nav-h);
+    padding-left: var(--nav-x);               /* le logo est à la même distance du bord que le hamburger */
+    box-sizing: border-box;
+    background: rgb(255 255 255 / 0.93);      /* pages sans barre fixe : le texte ne passe pas sous le logo */
+    -webkit-backdrop-filter: blur(6px);   /* Safari 17 */
+    backdrop-filter: blur(6px);
+    pointer-events: none;                     /* laisse passer les clics vers le menu, dessous */
+    transition: background 0.3s ease;
+}
+/* accueil, pages à sous-menu ou à filtres : barre transparente */
+body:is(:has(.slider, .filters-bar), [data-submenu="agence"]) .nav { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* pages projet : barre blanche */
+body:has(.pp) .nav { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* menu ouvert : ni fond ni flou (le menu se lit et se touche normalement) */
+.nav:has(+ .nav__menu.is-open) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* --- 2. LOGO ---
+   Réglages : hauteur du pictogramme (72 px) et du logo texte (22 px) ; sur téléphone, voir 6. */
+.nav__logo {
+    flex: none;                               /* garde la largeur de son image */
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    pointer-events: auto;
+    transition: opacity 0.2s ease;
+}
+.nav__logo:hover { opacity: 0.8; }
+.nav__logo img { display: block; width: auto; height: 72px; }
+/* logo texte « MiL LiEUX » : accueil seulement (ajouté par site-shell.js), retiré quand le menu est ouvert */
+.nav__logo .nav__logo-texte { height: 22px; margin-left: 16px; }
+.nav:has(+ .nav__menu.is-open) .nav__logo-texte { display: none; }
+
+/* --- 3. HAMBURGER (3 traits ; croix quand le menu est ouvert) ---
+   Réglages : épaisseur (--trait) et longueur (width) des traits. */
+.nav__hamburger {
+    --trait: 5px;                             /* épaisseur d'un trait */
+    --decale: calc(var(--trait) + 7px);       /* distance d'un trait à l'autre */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    margin-right: var(--ham-gap);
+    padding: 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.nav__hamburger span {
+    display: block;
+    width: 50px;
+    height: var(--trait);
+    border-radius: 5px;
+    background: var(--accent);
+    transition: all 0.3s ease;
+}
+.nav__hamburger.is-open span:nth-child(1) { transform: translateY(var(--decale)) rotate(45deg); }
+.nav__hamburger.is-open span:nth-child(2) { opacity: 0; }
+.nav__hamburger.is-open span:nth-child(3) { transform: translateY(calc(-1 * var(--decale))) rotate(-45deg); }
+
+/* pages à sous-menu et pages projet (<body data-submenu>) : le hamburger prend la forme d'une flèche retour (←) */
+body[data-submenu] .nav__hamburger:not(.is-open) span { transform-origin: left center; }
+body[data-submenu] .nav__hamburger:not(.is-open) span:nth-child(1) { transform: translateY(var(--decale)) rotate(-40deg) scaleX(0.5); }
+body[data-submenu] .nav__hamburger:not(.is-open) span:nth-child(3) { transform: translateY(calc(-1 * var(--decale))) rotate(40deg) scaleX(0.5); }
+
+.nav__hamburger:focus-visible, .nav__logo:focus-visible { outline-offset: 4px; }
+
+/* --- 4. MENU PRINCIPAL : bande blanche en haut (ordinateur) ---
+   Réglages : écart entre les liens (gap), taille M, couleur orange. */
+.nav__menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-menu);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+    width: 100%;
+    height: var(--nav-h);
+    background: #fff;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.nav__menu.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+
+.nav__link {
+    padding: 10px 0;                          /* zone de toucher plus haute, sans changer le dessin */
+    color: var(--accent);
+    font-size: var(--taille-m);
+    font-weight: 400;
+    letter-spacing: var(--ls-l);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+/* apparition en cascade : --i = rang du lien (posé par site-shell.js) */
+.nav__menu.is-open .nav__link { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 0.05s); }
+.nav__link:hover { opacity: 0.6; }
+.nav__link[aria-current="page"] { padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+
+/* icônes des réseaux sociaux (affichées seulement si leur adresse est renseignée) */
+.nav__social { display: flex; align-items: center; gap: 8px; margin-left: 20px; }
+.nav__social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--accent);
+    font-size: 1.5rem;                        /* icônes */
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+.nav__social a:hover { opacity: 0.6; }
+
+/* écrans intermédiaires (tablette, petite fenêtre) : le menu passe sur deux lignes si la place manque */
+@media (min-width: 769px) and (max-width: 1500px) and (min-height: 501px) {
+    .nav__menu {
+        flex-wrap: wrap;
+        align-content: center;
+        column-gap: 34px;
+        row-gap: 10px;
+        height: auto;
+        min-height: var(--nav-h);
+        padding: 14px calc(var(--ham-gap) + 90px) 14px calc(var(--nav-x) + 72px + 24px);
+        box-sizing: border-box;
+    }
+}
+@media (min-width: 769px) and (max-width: 1280px) and (min-height: 501px) {
+    .nav__menu { column-gap: clamp(18px, 2.6vw, 40px); }
+    .nav__social { margin-left: 0; }
+}
+
+/* --- 5. MENU TOUJOURS OUVERT sur ordinateur ---
+   Réglage : la liste des pages concernées est MENU_FIXE, dans site-shell.js (qui pose body.menu-fixe). */
+@media (min-width: 769px) and (min-height: 501px) {
+    body.menu-fixe .nav { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    body.menu-fixe .nav__menu { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+    body.menu-fixe .nav__link { opacity: 1; transform: none; transition: none; }
+    body.menu-fixe .nav__hamburger { visibility: hidden; }
+}
+
+/* --- 6. MENU SUR TÉLÉPHONE : plein écran, liens orange ---
+   Réglages : hauteur des logos, taille des traits, écart entre les liens. */
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    .nav__logo img { height: 34px; }
+    .nav__logo .nav__logo-texte { height: 14px; margin-left: 10px; }
+    .nav__hamburger { --trait: 3px; }
+    .nav__hamburger span { width: 30px; }
+
+    .nav__menu {
+        flex-direction: column;
+        gap: 36px;
+        height: 100dvh;                       /* hauteur réelle de l'écran, barres du navigateur comprises */
+    }
+    .nav__link {
+        padding: 6px 0;
+        font-size: var(--taille-l);
+        letter-spacing: var(--ls-xl);
+        transform: translateY(10px);
+    }
+    .nav__social { gap: 12px; margin-top: 10px; }
+}
+@media (max-width: 480px) {
+    .nav__link { letter-spacing: var(--ls-l); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .nav__menu { gap: 14px; }
+    .nav__link { letter-spacing: var(--ls-l); }
+    .nav__social { margin-top: 2px; }
+}
+
+/* ==========================================================================
+   7. SOUS-MENU « AGENCE » — barre fixe en haut
+   Réglages : écart entre les liens (gap), taille S. Les rubriques sont dans assets/data/site-data.js (sousMenuAgence).
+   ========================================================================== */
+.sous-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-barre);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    width: 100%;
+    min-height: var(--nav-h);
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    list-style: none;
+    background: rgb(255 255 255 / 0.85);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+.sous-menu__lien {
+    display: inline-block;
+    padding: 12px 4px;                        /* zone de toucher d'au moins 44 px */
+    color: var(--accent);
+    font-size: var(--taille-s);               /* plus petit que le menu principal (M) */
+    font-weight: 600;
+    letter-spacing: var(--ls-l);
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+.sous-menu__lien:hover { opacity: 0.6; }
+.sous-menu__lien[aria-current="page"] { margin-bottom: 10px; padding-bottom: 4px; border-bottom: 1px solid var(--accent); }
+
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    .sous-menu {
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        padding: 10px max(var(--logo-room), calc(50px + var(--ham-gap)));   /* place du logo à gauche, du hamburger à droite */
+    }
+    .sous-menu__lien { padding: 8px 4px; letter-spacing: var(--ls-m); }
+    .sous-menu__lien[aria-current="page"] { margin-bottom: 6px; }
+}
+
+/* ==========================================================================
+   8. BARRE DE FILTRES (pages Projets et Carte), entre le logo et le hamburger — script projets-filtres.js.
+   Menu ouvert = aria-expanded du bouton ; filtre choisi = aria-pressed.
+   Réglages : taille S, largeur des listes (min-width de .dropdown-content).
+   ========================================================================== */
+.filters-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-barre);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: var(--nav-h);
+    padding: 0 calc(75px + var(--ham-gap));   /* symétrique : barre réellement centrée */
+    box-sizing: border-box;
+    background: #fff;
+}
+.dropdown { position: relative; display: inline-block; }
+.dropbtn {
+    min-height: 44px;
+    padding: 5px 20px;
+    border: none;
+    background: none;
+    color: var(--encre);
+    font-size: var(--taille-s);
+    font-weight: 600;
+    letter-spacing: var(--ls-s);
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.dropbtn[aria-expanded="true"] { color: var(--accent); }
+
+.dropdown-content {
+    position: absolute;
+    left: 50%;
+    z-index: 1;
+    display: none;
+    min-width: 200px;
+    padding: 10px 0;
+    border: 1px solid var(--filet);
+    background: #fff;
+    box-shadow: 0 10px 20px rgb(0 0 0 / 0.05);
+    transform: translateX(-50%);
+}
+.dropbtn[aria-expanded="true"] + .dropdown-content { display: block; }   /* ouvert au clic, au toucher, au clavier */
+@media (hover: hover) and (pointer: fine) {
+    .dropdown:not(.hover-off):hover .dropdown-content { display: block; }   /* et au survol de la souris */
+}
+.filter-item {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 20px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: var(--taille-s);
+    letter-spacing: var(--ls-s);
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.filter-item:hover, .filter-item[aria-pressed="true"] { background: var(--fond-clair); color: var(--texte); }
+.filter-item[aria-pressed="true"] { font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+
+/* lien « Voir la carte » (page Projets) / « Voir la mosaïque » (page Carte) */
+.vue-lien {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-left: 14px;
+    padding: 0 0 0 20px;
+    color: var(--accent);
+    font-size: var(--taille-s);
+    font-weight: 600;
+    letter-spacing: var(--ls-s);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.vue-lien:hover { text-decoration: underline; text-underline-offset: 4px; }
+.vue-lien__ico { flex: none; }
+
+/* téléphone : barre resserrée entre le logo et le hamburger ; lien réduit à son icône (libellé lu par aria-label) */
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    .filters-bar { gap: 0; padding: 0 max(var(--logo-room), calc(50px + var(--ham-gap))); }
+    .dropbtn { padding: 0 6px; white-space: nowrap; }
+    .filter-item { min-height: 44px; }
+    .vue-lien { justify-content: center; min-width: 44px; margin-left: 2px; padding: 0 10px; }
+    .vue-lien__txt { display: none; }
+}
+
+/* ==========================================================================
+   9. TÉLÉPHONE ÉTROIT (480 px et moins) : pas de place pour le logo à côté du sous-menu « Agence » ou des filtres.
+   Il revient quand le menu est ouvert (lien vers l'accueil).
+   Réglages : écart et espacement des lettres des rubriques.
+   ========================================================================== */
+@media (max-width: 480px) {
+    body:has(.filters-bar, .sous-menu) .nav:not(:has(+ .nav__menu.is-open)) .nav__logo { visibility: hidden; }   /* garde sa place : le hamburger reste à droite */
+
+    .filters-bar { justify-content: safe center; padding-left: var(--ham-gap); }
+
+    /* sous-menu : les trois rubriques sur une rangée, libellés longs sur deux lignes */
+    .sous-menu {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 calc(50px + var(--ham-gap)) 0 var(--ham-gap);
+    }
+    .sous-menu__lien {
+        width: min-content;
+        padding: 6px 2px;
+        letter-spacing: var(--ls-s);
+        line-height: 1.25;
+        text-align: center;
+    }
+    .sous-menu__lien[aria-current="page"] { margin-bottom: 0; }
+}
+/* très petit téléphone : lettres resserrées */
+@media (max-width: 360px) {
+    .sous-menu__lien, .dropbtn { letter-spacing: 0; }
+    .dropbtn { padding: 0 3px; }
+}

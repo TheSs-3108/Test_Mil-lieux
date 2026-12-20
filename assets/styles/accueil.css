@@ -1,0 +1,166 @@
+/* ==========================================================================
+   ACCUEIL — diaporama cadré, phrase animée en dessous, écran d'introduction.
+   La photo est plus petite que l'écran : mêmes marges gauche / droite que le logo et le hamburger (--nav-x).
+   Scripts : accueil-diaporama.js (fondu des photos), accueil-texte.js (mot qui change), accueil-intro.js.
+
+   SOMMAIRE
+     1. Réglages de la page : hauteur de la phrase, marge du bas
+     2. Diaporama
+     3. Phrase animée
+     4. Écran d'introduction
+   ========================================================================== */
+
+/* --- 1. RÉGLAGES DE LA PAGE ---
+   La photo occupe la hauteur restante entre la barre du haut et la phrase. */
+html, body { height: 100%; overflow: hidden; }   /* page fixe, sans défilement */
+:root {
+    --band-h: clamp(52px, 11vh, 110px);       /* hauteur de la phrase sous la photo */
+    --pad-b: clamp(12px, 3vh, 32px);          /* respiration en bas de page */
+}
+@media (max-width: 768px) {
+    :root { --band-h: 84px; --pad-b: 14px; }  /* phrase sur deux lignes fixes */
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    :root { --band-h: 52px; --pad-b: 8px; }
+}
+
+/* --- 2. DIAPORAMA (fondu enchaîné : la nouvelle photo apparaît par-dessus la précédente) ---
+   Réglages : durée du fondu (--fondu) ; temps d'affichage d'une photo : AFFICHAGE_MS dans accueil-diaporama.js. */
+.slider {
+    position: fixed;
+    top: var(--nav-h);
+    right: var(--nav-x);
+    left: var(--nav-x);
+    height: calc(100dvh - var(--nav-h) - var(--band-h) - var(--pad-b));
+    overflow: hidden;
+    background: var(--fond);
+}
+.slides {
+    --fondu: 1.6s;                            /* durée du fondu */
+    position: absolute;
+    inset: 0;
+}
+.slides img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+.slides img.is-active {
+    z-index: 2;
+    opacity: 1;
+    transition: opacity var(--fondu) cubic-bezier(0.45, 0, 0.55, 1);   /* lent au début et à la fin */
+}
+.slides img.is-prev { z-index: 1; opacity: 1; }   /* reste visible dessous pendant le fondu */
+
+/* --- 3. PHRASE ANIMÉE sous la photo, alignée sur son bord gauche ---
+   Réglage : taille du texte (font-size de .typing-container), liée à la hauteur de l'écran et non aux tailles S / M / L / XL. */
+.overlay {
+    position: fixed;
+    right: var(--nav-x);
+    bottom: var(--pad-b);
+    left: var(--nav-x);
+    z-index: var(--z-flottant);
+    display: flex;
+    align-items: center;
+    height: var(--band-h);
+}
+.typing-container {
+    display: flex;
+    align-items: baseline;
+    width: 100%;
+    color: var(--accent);
+    font-size: clamp(1.1rem, 4vh, 2.4rem);
+    font-weight: 300;
+    line-height: 1.3;
+}
+.text-fixe { margin-right: 0.5em; color: var(--encre); white-space: nowrap; }
+.typing-effect {
+    display: inline-block;
+    min-height: 1.3em;                        /* garde la hauteur quand le mot est vide */
+    white-space: nowrap;
+}
+.typing-effect::before { content: "\200B"; }  /* caractère invisible : garde la ligne de base */
+
+@media (max-width: 768px) {
+    .typing-container { flex-direction: column; align-items: flex-start; font-size: clamp(1.1rem, 5.4vw, 1.6rem); }
+    .text-fixe { margin-right: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .typing-container { flex-direction: row; align-items: baseline; font-size: clamp(1rem, 4.8vh, 1.4rem); }   /* une seule ligne */
+    .text-fixe { margin-right: 0.5em; }
+}
+
+/* ==========================================================================
+   4. ÉCRAN D'INTRODUCTION (1er chargement de la session ; s'active dans l'outil admin, page Accueil)
+   Logo qui tombe et rebondit, puis logo texte, puis fondu de sortie.
+   Réglage : durée totale 4,2 s (3,4 s d'attente + 0,8 s de fondu) ; même durée dans accueil-intro.js (DUREE_MS).
+   Piloté en CSS : l'écran disparaît même si le JavaScript est bloqué.
+   ========================================================================== */
+#intro { display: none; }
+.has-intro #intro {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-intro);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    animation: intro-out 0.8s ease 3.4s forwards;
+}
+.intro__logo {
+    width: 150px;
+    opacity: 0;
+    animation: intro-bounce 1.7s cubic-bezier(0.28, 0.84, 0.42, 1) 0.3s forwards;
+    will-change: transform;
+}
+.intro__logo img { display: block; width: 100%; height: auto; }
+.intro__shadow {                              /* ombre au sol qui réagit au rebond */
+    width: 150px;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.18), transparent 70%);
+    opacity: 0;
+    animation: intro-shadow 1.7s cubic-bezier(0.28, 0.84, 0.42, 1) 0.3s forwards;
+}
+.intro__name {
+    margin-top: 22px;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: intro-name 0.7s ease 1.8s forwards;
+}
+.intro__name img { display: block; width: min(260px, 60vw); height: auto; }
+
+@keyframes intro-bounce {
+    0%   { opacity: 0; transform: translateY(-120px) scale(0.9); }
+    25%  { opacity: 1; transform: translateY(0) scale(1.04, 0.95); }   /* impact */
+    40%  { transform: translateY(-34px) scale(0.99, 1.02); }            /* 1er rebond */
+    55%  { transform: translateY(0) scale(1.02, 0.97); }
+    70%  { transform: translateY(-12px) scale(1); }                     /* 2e rebond, plus petit */
+    82%  { transform: translateY(0); }
+    91%  { transform: translateY(-4px); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes intro-shadow {
+    0%   { opacity: 0; transform: scale(0.4); }
+    25%  { opacity: 1; transform: scale(1.1); }
+    40%  { opacity: 0.6; transform: scale(0.75); }
+    55%  { opacity: 1; transform: scale(1.05); }
+    70%  { opacity: 0.8; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1); }
+}
+@keyframes intro-name { to { opacity: 1; transform: none; } }
+@keyframes intro-out  { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@keyframes intro-fade { to { opacity: 1; } }
+
+/* mouvements réduits : simple apparition (base.css rend les animations instantanées, seuls les délais comptent) */
+@media (prefers-reduced-motion: reduce) {
+    .has-intro #intro { animation-delay: 1.3s; }
+    .intro__logo { animation-name: intro-fade; animation-delay: 0s; }
+    .intro__shadow { display: none; }
+    .intro__name { animation-delay: 0.4s; }
+}

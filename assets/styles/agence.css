@@ -1,0 +1,124 @@
+/* ==========================================================================
+   PAGE AGENCE — blocs composés dans l'outil admin (chargée après pages.css).
+   Aussi chargée par les pages projet qui ont des blocs « mis en forme » (Bloc 1 colonne / Bloc 2 colonnes).
+   Structure : chapitres (.ag-chapitre) et rangées (.ag-rang) d'une ou deux colonnes (.ag-cel).
+   Contenu d'une colonne : phrase forte (.ag-accroche), texte (.ag-texte), liste (.ag-liste), photo (.ag-photo).
+   Mise en forme choisie dans l'outil pour chaque colonne :
+     taille   .ag-t--s / m / l / xl          épaisseur .ag-g--fin / normal / gras
+     couleur  .ag-c--orange / gris           alignement .ag-a--left / center / right / justify
+
+   SOMMAIRE
+     1. Espace entre les blocs
+     2. Chapitres
+     3. Rangées et colonnes
+     4. Contenus : phrase forte, texte, liste, photo
+     5. Mise en forme choisie dans l'outil
+   ========================================================================== */
+
+/* --- 1. ESPACE ENTRE LES BLOCS ---
+   Réglage de l'outil « Espace entre les blocs » : Serré / Normal / Large. */.ag {
+    --ag-gap: clamp(28px, 5vh, 56px);         /* Normal */
+    display: flex;
+    flex-direction: column;
+    gap: var(--ag-gap);
+    padding-top: 40px;
+    padding-bottom: 80px;
+}
+.ag--serre { --ag-gap: clamp(14px, 2.5vh, 28px); }
+.ag--large { --ag-gap: clamp(40px, 8vh, 96px); }
+.ag .page-title, .ag .page-intro { margin-bottom: 0; }
+
+/* --- 2. CHAPITRES ---
+   Réglages : taille L, espace au-dessus du titre. */
+.ag-chapitre {
+    margin: clamp(20px, 5vh, 60px) 0 0;
+    color: var(--encre);
+    font-size: var(--taille-l);
+    font-weight: 400;
+}
+.ag--serre .ag-chapitre { margin-top: clamp(8px, 2vh, 24px); }
+.ag-chapitre:first-child { margin-top: 0; }
+
+/* --- 3. RANGÉES ET COLONNES : 1 colonne, ou 2 colonnes sur une grille de 12 ---
+   Réglage de l'outil « Largeur des colonnes » : ½ ½ (par défaut), ⅔ ⅓ (.ag-rang--g), ⅓ ⅔ (.ag-rang--d). */
+.ag-rang--2 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+}
+.ag-rang--2 > .ag-cel:first-child { grid-column: 1 / span 6; }
+.ag-rang--2 > .ag-cel:last-child  { grid-column: 7 / span 6; }
+.ag-rang--g > .ag-cel:first-child { grid-column: 1 / span 8; }
+.ag-rang--g > .ag-cel:last-child  { grid-column: 9 / span 4; }
+.ag-rang--d > .ag-cel:first-child { grid-column: 1 / span 4; }
+.ag-rang--d > .ag-cel:last-child  { grid-column: 5 / span 8; }
+.ag-cel > * + * { margin-top: 1rem; }
+
+@media (max-width: 768px) {
+    .ag { padding-top: 16px; }
+    .ag-rang--2 { grid-template-columns: 1fr; }
+    .ag-rang--2 > .ag-cel:is(:first-child, :last-child) { grid-column: auto; }
+}
+
+/* --- 4. CONTENUS : phrase forte, texte, liste, photo --- */
+.ag-accroche {
+    margin: 0;
+    color: var(--encre);
+    text-align: start;
+}
+.ag-accroche b { color: var(--accent); font-weight: inherit; }
+/* phrase forte dans la colonne de gauche : alignée à droite, vers ce qu'elle annonce (sauf alignement choisi) */
+@media (min-width: 769px) {
+    .ag-rang--2 > .ag-cel:first-child .ag-accroche:not(.ag-a--left, .ag-a--center, .ag-a--right, .ag-a--justify) {
+        margin-left: auto;
+        text-align: right;
+    }
+}
+.ag-texte p { margin: 0 0 14px; }
+.ag-liste { margin: 0; padding-left: 1.2em; }
+.ag-liste li { text-align: justify; }
+.ag-liste li::marker { color: var(--accent); }
+
+.ag-photo { margin: 0; }
+.ag-photo img { display: block; width: 100%; height: auto; }
+/* photo avec une phrase posée dessus */
+.ag-photo--phrase { position: relative; }
+:is(.boite-blanche, .pp-more) .ag-photo__phrase {
+    position: absolute;
+    inset: auto 0 0 0;
+    margin: 0;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+    color: #fff;
+    font-size: var(--taille-xl);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: start;
+    text-wrap: balance;
+}
+
+/* --- 5. MISE EN FORME CHOISIE DANS L'OUTIL (s'applique à la colonne, à ses paragraphes et à ses puces) --- */
+/* Taille S / M / L / XL = les quatre tailles du site (base.css) ; ici, seul l'interligne se règle */
+.ag-t--s, .ag-t--s :is(p, li)   { font-size: var(--taille-s); line-height: 1.6; }
+.ag-t--m, .ag-t--m :is(p, li)   { font-size: var(--taille-m); line-height: 1.6; }
+.ag-t--l, .ag-t--l :is(p, li)   { font-size: var(--taille-l); line-height: 1.4; }
+.ag-t--xl, .ag-t--xl :is(p, li) { font-size: var(--taille-xl); line-height: 1.3; }
+.ag-accroche:not(.ag-t--xl) { max-width: 26ch; }   /* phrase forte en XL : toute la largeur de sa colonne */
+
+/* Épaisseur */
+.ag-g--fin, .ag-g--fin :is(p, li)       { font-weight: 300; }
+.ag-g--normal, .ag-g--normal :is(p, li) { font-weight: 400; }
+.ag-g--gras, .ag-g--gras :is(p, li)     { font-weight: 700; }
+
+/* Couleur */
+.ag-c--orange, .ag-c--orange :is(p, li) { color: var(--accent); }
+.ag-c--gris, .ag-c--gris :is(p, li)     { color: var(--muted); }
+
+/* Alignement */
+.ag-a--left, .ag-a--left :is(p, li)       { text-align: left; }
+.ag-a--center, .ag-a--center :is(p, li)   { text-align: center; }
+.ag-a--right, .ag-a--right :is(p, li)     { text-align: right; }
+.ag-a--justify, .ag-a--justify :is(p, li) { text-align: justify; }
+.ag-accroche.ag-a--center { margin-inline: auto; }
+.ag-accroche.ag-a--right { margin-left: auto; }

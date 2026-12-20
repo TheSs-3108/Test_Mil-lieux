@@ -1,0 +1,271 @@
+/* ==========================================================================
+   PAGE D'UN PROJET (pages/projets/*.html) — script projet-page.js.
+   1er écran : diaporama plein écran + barre d'infos. En dessous : les blocs choisis dans l'outil admin
+   (texte, photo, photos côte à côte, vidéo, fiche technique, blocs mis en forme), dans le cadre commun
+   (--frame-x : 60 % du milieu de l'écran sur ordinateur) et des photos jamais plus hautes que l'écran (--pp-vue).
+
+   SOMMAIRE
+     1. Réglages de la page
+     2. Premier écran : diaporama
+     3. Barre d'infos (titre, année, description, catégorie, lien vers la carte)
+     4. Chevron « voir la suite »
+     5. Blocs : 5.1 texte · 5.2 photo seule · 5.3 photos côte à côte · 5.4 légendes · 5.5 vidéo · 5.6 fiche technique
+        (blocs mis en forme : agence.css)
+     6. Boutons flottants : bloc suivant, haut de page
+     7. Téléphone et tablette
+   ========================================================================== */
+
+/* --- 1. RÉGLAGES DE LA PAGE --- */html { scroll-behavior: smooth; }
+
+.pp {
+    --pp-vue: calc(100svh - var(--nav-h) - 120px);   /* hauteur maximale d'une photo */
+    padding-bottom: 40px;
+}
+
+/* --- 2. PREMIER ÉCRAN : diaporama + barre d'infos ---
+   Le diaporama glisse d'une photo à l'autre ; zones cliquables à gauche et à droite.
+   Réglages : largeur des zones (25 %) ; durées dans projet-page.js (AUTO_MS, AUTO_ANIM, MANUAL_ANIM). */
+.pp-first {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 420px;
+    padding-top: var(--nav-h);                /* place de la barre du haut */
+    box-sizing: border-box;
+}
+.pp-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--fond);
+}
+.pp-track { display: flex; height: 100%; will-change: transform; }
+.pp-track img { display: block; height: 100%; min-width: 0; object-fit: cover; }
+.pp-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    width: 25%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.pp-prev { left: 0; }
+.pp-next { right: 0; }
+.pp-prev:is(:hover, :focus-visible) { background: linear-gradient(to right, rgb(0 0 0 / 0.14), transparent); }
+.pp-next:is(:hover, :focus-visible) { background: linear-gradient(to left, rgb(0 0 0 / 0.14), transparent); }
+.pp.is-single .pp-zone { display: none; }
+
+/* --- 3. BARRE D'INFOS : titre et année · description courte · catégorie et lien « Voir sur la carte » ---
+   Toute la largeur, comme la photo (marges de la barre du haut). Nom du projet en L, autres textes en M.
+   Chaque texte tient sur une ligne : la barre a la même hauteur sur tous les projets. */
+.pp-bar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 20px var(--nav-x) 28px;
+    background: #fff;
+}
+.pp-bar :is(h1, p, .pp-year, .pp-cat) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pp-bar__left {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    max-width: 40%;
+    min-height: calc(var(--taille-l) * 1.2 + 5px + var(--taille-m) * 1.4);   /* même hauteur, année ou non */
+}
+.pp-bar__left h1 { margin: 0; font-size: var(--taille-l); font-weight: 500; line-height: 1.2; }
+.pp-year { color: var(--accent); font-size: var(--taille-m); line-height: 1.4; }
+.pp-bar__center { flex: 1; min-width: 0; }
+.pp-bar__center p { margin: 0; font-size: var(--taille-m); font-weight: 300; line-height: 1.5; }
+.pp-bar__right { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; }
+.pp-cat { color: var(--gris-texte); font-size: var(--taille-m); }
+
+.pp-carte {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: -10px 0 -12px;                    /* zone de toucher de 44 px sans agrandir la barre */
+    color: var(--accent);
+    font-size: var(--taille-s);
+    font-weight: 600;
+    letter-spacing: var(--ls-m);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.pp-carte:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.pp-carte svg { flex: none; }
+
+/* --- 4. CHEVRON « voir la suite » en bas du 1er écran --- */
+.pp-down {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    z-index: 6;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    opacity: 0.55;
+    transition: opacity 0.2s ease;
+}
+.pp-down::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-right: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    transform: rotate(45deg);
+    animation: pp-bounce 2s ease-in-out infinite;
+}
+.pp-down:hover { opacity: 1; }
+.pp.is-scrolled .pp-down { opacity: 0; pointer-events: none; }
+@keyframes pp-bounce { 0%, 100% { translate: 0 0; } 50% { translate: 0 4px; } }
+
+/* --- 5. BLOCS DE LA PAGE ---
+   Réglages : marges autour des blocs (padding), espace entre deux blocs (gap). */
+.pp-more { padding: 72px var(--frame-x) 120px; }
+.pp-blocs { display: flex; flex-direction: column; gap: clamp(48px, 10vh, 110px); }
+.pp-bloc { margin: 0; }
+
+/* 5.1 Texte : titre en L, paragraphes en M */
+.pp-bloc--texte h2 { margin: 0 0 24px; font-size: var(--taille-l); font-weight: 400; letter-spacing: var(--ls-s); text-transform: uppercase; }
+.pp-bloc--texte p { margin: 0 0 20px; color: var(--gris-texte); font-size: var(--taille-m); font-weight: 300; line-height: 1.7; }
+.pp-bloc--texte p:last-child { margin-bottom: 0; }
+
+/* 5.2 Photo seule : entière, jamais recadrée, centrée.
+   Réglage de l'outil « Largeur » : pleine, ou demi-largeur (.pp-bloc--moitie, à gauche) */
+.pp-bloc--photo { width: fit-content; max-width: 100%; margin-inline: auto; }
+.pp-bloc--photo.pp-bloc--moitie { max-width: 50%; margin-left: 0; }
+.pp-bloc--photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: var(--pp-vue); margin: 0 auto; }
+
+/* 5.3 Photos côte à côte (2 ou 3) : même hauteur, recadrées.
+   Réglage de l'outil « Format des photos » : portrait 4:5 (par défaut) ou carré 1:1 (.pp-bloc--carre) */
+.pp-bloc--photos2 { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
+.pp-bloc--photos3 { grid-template-columns: repeat(3, 1fr); }
+.pp-bloc--photos2:has(figure:only-of-type) { grid-template-columns: 1fr; }
+.pp-bloc--photos2 figure { margin: 0; }
+.pp-bloc--photos2 img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: var(--pp-vue); object-fit: cover; }
+.pp-bloc--carre img { aspect-ratio: 1; }
+
+/* 5.4 Légendes */
+.pp-bloc figcaption, .pp-bloc__legende { color: var(--muted); font-size: var(--taille-m); }
+.pp-bloc figcaption { margin-top: 10px; }
+.pp-bloc__legende { grid-column: 1 / -1; margin-top: -2px; }
+
+/* 5.5 Vidéo (lecteur Plyr, aux couleurs du site) : 16/9 entière.
+   Réglage de l'outil « Largeur » : pleine ou demi-largeur */
+.pp-bloc--video {
+    --plyr-color-main: var(--accent);
+    --plyr-video-background: #000;
+    --plyr-font-family: var(--police);
+    width: 100%;
+    max-width: calc(var(--pp-vue) * 16 / 9);
+    margin-inline: auto;
+}
+.pp-bloc--video.pp-bloc--moitie { width: 50%; margin-left: 0; }
+.pp-bloc--video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+.pp-bloc--video .plyr { width: 100%; }
+.plyr--fullscreen-active, .plyr--fullscreen-active *, video:fullscreen { cursor: auto !important; }   /* plein écran : curseur normal */
+.pp-bloc--video.has-error :is(video, .plyr) { display: none; }
+.pp-video__error {
+    margin: 0;
+    padding: 48px 24px;
+    background: var(--fond);
+    color: var(--muted);
+    font-size: var(--taille-m);
+    text-align: center;
+}
+
+/* 5.6 Fiche technique : intitulés à gauche (30 %), valeurs à droite */
+.pp-facts div { display: grid; grid-template-columns: minmax(130px, 30%) 1fr; gap: 20px; padding: 10px 0; border-bottom: 1px solid var(--filet); }
+.pp-facts div:first-child { border-top: 1px solid var(--filet); }
+.pp-facts dt { padding-top: 3px; color: var(--accent); font-size: var(--taille-s); letter-spacing: var(--ls-l); text-transform: uppercase; }
+.pp-facts dd { margin: 0; font-size: var(--taille-m); font-weight: 300; }
+
+/* --- 6. BOUTONS FLOTTANTS créés par projet-page.js : « bloc suivant » (bas, centre) et « haut de page » (bas, droite) ---
+   Réglages : taille (48 px ; 44 px sur téléphone), distance du bas de l'écran (18 px). */
+.pp-suite, .pp-top {
+    position: fixed;
+    bottom: 18px;
+    z-index: var(--z-flottant);
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--filet);
+    background: var(--blanc-voile);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s, border-color 0.2s ease;
+}
+.pp-suite { left: 50%; margin-left: -24px; }
+.pp-top { right: var(--frame-x); }
+.pp-suite.is-visible, .pp-top.is-visible { opacity: 1; visibility: visible; }
+.pp-suite::before, .pp-top::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 0 solid var(--accent);
+    transform: rotate(45deg);
+    transition: border-color 0.2s ease;
+}
+.pp-suite::before { width: 14px; height: 14px; margin: -11px 0 0 -8px; border-right-width: 2px; border-bottom-width: 2px; }   /* chevron bas */
+.pp-top::before { width: 12px; height: 12px; margin: -3px 0 0 -6px; border-left-width: 2px; border-top-width: 2px; }       /* chevron haut */
+.pp-suite:is(:hover, :focus-visible), .pp-top:is(:hover, :focus-visible) { border-color: var(--accent); }
+
+/* --- 7. TÉLÉPHONE ET TABLETTE --- */
+@media (max-width: 768px) {
+    .pp { padding-bottom: 0; }
+    .pp-bar { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 16px; }
+    .pp-bar__left { width: 100%; max-width: none; }
+    .pp-bar__center { display: none; }
+    .pp-bar__right { align-items: flex-start; text-align: left; }
+    .pp-carte { margin: -8px 0 -14px; }
+
+    .pp-more { padding-top: 36px; padding-bottom: 80px; }
+    .pp-blocs { gap: 32px; }
+    .pp-bloc--texte h2 { margin-bottom: 18px; }
+    /* photos et vidéos pleine largeur d'écran, légendes dans le cadre */
+    .pp-bloc:is(.pp-bloc--photo, .pp-bloc--photos2, .pp-bloc--video) { width: auto; max-width: none; margin-inline: calc(-1 * var(--frame-x)); }
+    .pp-bloc figcaption, .pp-bloc__legende { padding: 0 var(--frame-x); }
+    .pp-bloc--photos2, .pp-bloc--photos3 { grid-template-columns: 1fr; }
+    .pp-facts div { grid-template-columns: 38% 1fr; gap: 14px; }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+    .pp-bloc--photos2 { gap: 8px; }
+}
+/* téléphone couché : barre d'infos sur une ligne compacte */
+@media (orientation: landscape) and (max-height: 500px) {
+    .pp-first { min-height: 340px; }
+    .pp-bar { flex-direction: row; align-items: center; gap: 16px; padding-block: 8px 20px; }
+    .pp-bar__left { flex-direction: row; align-items: center; gap: 14px; width: auto; }
+    .pp-bar__center { display: none; }
+    .pp-bar__right { flex-direction: row; align-items: center; gap: 14px; margin-left: auto; text-align: right; }
+    .pp-carte { margin: -12px 0; }
+    .pp-more { padding-top: 36px; padding-bottom: 60px; }
+    .pp-bloc--texte p { margin-bottom: 10px; line-height: 1.5; }
+    .pp-bloc--photos2 { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pp-bloc--photos3 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    .pp-suite, .pp-top { width: 44px; height: 44px; }
+    .pp-suite { margin-left: -22px; }
+}

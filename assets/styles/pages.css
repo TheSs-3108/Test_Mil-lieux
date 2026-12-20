@@ -1,0 +1,143 @@
+/* ==========================================================================
+   PAGES DE TEXTE — gabarit commun : Agence, Équipe, Prix et distinctions, Actualités,
+   Mentions légales et pages libres (<main class="content-wrapper"><div class="boite-blanche">).
+   La largeur du contenu est --frame-x et les tailles de texte sont --taille-*, dans base.css.
+
+   SOMMAIRE
+     1. Cadre de la page
+     2. Textes et introduction
+     3. Prix et distinctions
+     4. Mentions légales
+     5. Pages libres : galerie de photos
+   ========================================================================== */
+
+/* --- 1. CADRE DE LA PAGE ---
+   Réglage : marges intérieures en haut et en bas (padding de .boite-blanche). */
+/* la page défile dans la fenêtre (et non dans <body>) : la barre de défilement ne décale pas
+   le contenu par rapport au logo et au hamburger, qui sont fixes */
+body { overflow-x: hidden; }
+
+.content-wrapper {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--nav-h) 0 20px;
+    box-sizing: border-box;
+}
+/* page suivie d'une grille de cartes (Équipe, Actualités) : pas de hauteur minimale */
+.content-wrapper:has(+ .team-container) { min-height: 0; padding-bottom: 0; }
+
+.boite-blanche {
+    width: 100%;
+    padding: 30px var(--frame-x);
+    box-sizing: border-box;
+}
+
+/* --- 2. TEXTES ET INTRODUCTION (le titre .page-title est dans base.css) ---
+   Réglages : taille M, épaisseur, interligne. */
+.boite-blanche :where(p) {                     /* :where : les blocs de l'agence et des mentions passent devant sans surenchère */
+    margin-bottom: 15px;
+    font-size: var(--taille-m);
+    font-weight: 300;
+    line-height: 1.6;
+}
+.boite-blanche b { color: var(--accent); font-weight: 700; }
+/* phrase d'introduction */
+.boite-blanche .page-intro {
+    max-width: 640px;
+    margin: 0 0 50px;
+    color: var(--muted);
+    text-align: start;
+}
+
+/* téléphone : marges réduites (1 et 2) */
+@media (max-width: 768px) {
+    .content-wrapper { padding-top: 90px; }
+    .boite-blanche { padding-block: 25px; }
+}
+@media (max-width: 480px) {
+    .boite-blanche { padding-block: 20px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .content-wrapper { padding-top: 70px; }
+    .boite-blanche { padding-block: 16px; }
+    .boite-blanche .page-intro { margin-bottom: 24px; }
+}
+
+/* ==========================================================================
+   3. PRIX ET DISTINCTIONS
+   Réglages : largeur des colonnes année et logo (120 px), taille maximale des logos, espace entre les lignes (padding).
+   ========================================================================== */
+.awards-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--filet); }
+.awards-list li {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    grid-template-rows: auto 1fr;             /* l'intitulé reste collé au détail, même à côté d'un grand logo */
+    align-items: start;
+    gap: 8px 30px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--filet);
+}
+/* liste avec au moins un logo : une colonne de plus */
+.awards-list:has(.awards-logo) li { grid-template-columns: 120px 120px 1fr; }
+/* année et logo à gauche ; intitulé du prix puis détail l'un sous l'autre dans la dernière colonne */
+.awards-year, .awards-logo { grid-row: span 2; }
+.awards-title, .awards-project { grid-column: -2; }
+.awards-year { color: var(--accent); font-size: var(--taille-s); font-weight: 700; line-height: calc(var(--taille-m) * 1.4); letter-spacing: var(--ls-l); }   /* centrée sur la 1re ligne de l'intitulé */
+.awards-logo { width: 120px; max-height: 90px; object-fit: contain; object-position: left top; }
+.awards-title { font-size: var(--taille-m); font-weight: 500; line-height: 1.4; }
+.awards-project { color: var(--muted); font-size: var(--taille-m); font-weight: 300; line-height: 1.6; }
+
+@media (max-width: 768px) {
+    .awards-list li, .awards-list:has(.awards-logo) li { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
+    .awards-year, .awards-logo, .awards-title, .awards-project { grid-row: auto; grid-column: auto; }
+    .awards-year { line-height: 1.4; }
+    .awards-logo { width: auto; max-width: 120px; max-height: 80px; margin: 4px 0; }
+    .awards-logo--empty { display: none; }
+}
+
+/* ==========================================================================
+   4. MENTIONS LÉGALES
+   Réglages : espace entre les parties, largeur de la colonne des intitulés (220 px).
+   ========================================================================== */
+.legal__block { margin: 0 0 38px; }
+.legal__block h2 {
+    margin: 0 0 14px;
+    color: var(--accent);
+    font-size: var(--taille-m);
+    font-weight: 600;
+    letter-spacing: var(--ls-xl);
+    text-transform: uppercase;
+}
+.legal__block p {
+    margin: 0 0 10px;
+    color: var(--gris-texte);
+}
+.legal-list { margin: 0; }
+.legal-list > div {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 20px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--filet);
+}
+.legal-list dt { color: var(--muted); font-size: var(--taille-m); }
+.legal-list dd { margin: 0; color: var(--gris-texte); font-size: var(--taille-m); line-height: 1.5; }
+.legal-list a, .legal__block p a { display: inline-block; margin: -10px 0; padding: 10px 0; color: inherit; }   /* zone de toucher plus haute */
+
+@media (max-width: 768px) {
+    .legal-list > div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .legal__block { margin-bottom: 24px; }
+}
+
+/* ==========================================================================
+   5. PAGES LIBRES : galerie de photos
+   Réglages : largeur minimale d'une photo (260 px), format (3 / 2), écart.
+   ========================================================================== */
+.libre-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-top: 40px; }
+.libre-gallery figure { margin: 0; aspect-ratio: 3 / 2; overflow: hidden; background: var(--fond); }
+.libre-gallery img { display: block; width: 100%; height: 100%; object-fit: cover; }
